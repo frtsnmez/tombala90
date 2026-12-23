@@ -1,6 +1,6 @@
-# KasımTombala – Online
+# AralıkTombala – Online
 
-KasımTombala is a mobile-friendly Turkish Tombala game built with Node.js, Express and Socket.IO.
+AralıkTombala is a mobile-friendly Turkish Tombala game built with Node.js, Express and Socket.IO.
 
 ## Features
 - Room creation and six-digit room codes
@@ -29,4 +29,18 @@ The server listens on `process.env.PORT` or port `3000`.
 
 ## Important production notes
 
-The current MVP stores rooms and game state in process memory. A server restart or redeploy clears active rooms and winners. Before relying on the service for regular events, add persistent storage (e.g. PostgreSQL), reconnect/session recovery, and perform a 100-client load test. The 100-player room limit is an application setting, not a verified capacity guarantee.
+The current MVP stores rooms and game state in process memory. A server restart or redeploy clears active rooms and winners. Before relying on the service for regular events, add persistent storage (e.g. PostgreSQL), and perform a prolonged 100-client load test. The 100-player room limit is an application setting, not a verified capacity guarantee.
+
+## Yönetici ekranı (v0.2)
+- Sabit yönetici kontrol paneli, son numara ve 1–90 sayı tablosu.
+- Onay bekleyenler ve katılımcılar ayrı kaydırılabilir listelerde.
+- Tekrarlanan oda güncellemeleri onay butonlarını yeniden oluşturmaz; bağlantı/yanıt hataları görünür.
+- Geçici bağlantı kopmalarında mevcut oturum ve kart korunur. Sunucu yeniden başlarsa oyun verileri kaybolur.
+
+## AralıkTombala v0.3
+- Her çekilişte yönetici ve oyuncu ekranında plaka ili (1–81), Türkiye ve dünya tarihinden iki kısa bilgi. Her iki yıl da çekilen sayı ile biter; yıllar birbirinden bağımsızdır. Bilgilerin kaynakları yıl bağlantılarında, veri dosyası public/trivia.js içindedir.
+- Ses aç düğmesiyle Türkçe numara, birinci çinko, ikinci çinko ve tombala anonsu. Kazananın adı da okunur. Tarih bilgileri okunmaz.
+- Ses her cihazda varsayılan olarak kapalıdır. Tarayıcının ses sentezi ve Türkçe ses desteğine bağlıdır. Aynı ortamda yalnızca yönetici cihazında açılması önerilir.
+- Son numara çekildikten sonra da kartı tamamlayan oyuncular geçerli çinko/tombala talebi gönderebilir.
+- GitHub güncellemesi: server.js, public/index.html ve yeni public/trivia.js dosyalarını ilgili konumlarına yükleyin. Yeni dosya zorunludur. Render otomatik dağıtıma ayarlıysa commit sonrasında yeniden dağıtır.
+- Yerel test: 100 oyuncu, 90 farklı numara, 9000/9000 numara olayı; gerçek tarayıcıda yönetici ve oyuncu ekranları, üç ekran boyutu, tüm ödül anonslarının çağrılması ve son sayıdaki talepler. Ses motoru testte taklit edilmiştir; gerçek iOS/Android ses çıkışı cihazda denenmelidir.
