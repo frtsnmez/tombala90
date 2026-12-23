@@ -49,3 +49,11 @@ The current MVP stores rooms and game state in process memory. A server restart 
 - Ses düğmesi yalnızca aktif yönetici panelinde görünür. Yedek yönetici yetkiyi devralınca kendi cihazında sesi açabilir; yetki kaybedildiğinde veya bağlantı kesildiğinde ses kapanır.
 - Çekilen sayı kutuları yüksek kontrastlı renkle doldurulur: yönetici ve çekilen sayılar listesinde yeşil, en son sayı altın; oyuncu kartında çekilenler altın, elle işaretlenenler yeşil.
 - v0.3'e göre yalnızca public/index.html ve README.md değişmiştir. Tam paket önceki yöntemle tek seferde de yüklenebilir.
+
+## AralıkTombala v0.5
+- Sesli anons ve ses düğmesi tamamen kaldırılmıştır.
+- Kazananın adı ve ödülü tüm bağlı yönetici/oyuncu ekranlarında 3,5 saniyelik, oyunun kontrollerini engellemeyen konfeti kutlaması olarak görünür. Aynı türde peş peşe kazananlar birleştirilir; kalıcı kazanan listesi tüm isimleri gösterir. Hareket azaltma ayarı açık cihazlarda konfeti hareketi gösterilmez.
+- Oyuncunun kendi kartında birinci çinko, ikinci çinko ve tombalaya kalan sayı hesaplanır. Hesap, elle işaretlemeye değil çekilen gerçek sayılara dayanır; ikinci çinko iki en yakın satırın toplam eksiğidir. Ödül talepleri ve sunucu doğrulaması değişmemiştir.
+- Aynı çekiliş ve oda verileri tekrar geldiğinde sayı tablosu, kart, kazanan listesi ve değişmeyen oyuncu listesi gereksiz yere yeniden oluşturulmaz. Canlı Render gecikmesinin çözülüp çözülmediği gerçek cihazlarda ayrıca kontrol edilmelidir.
+- Yerel tarayıcı testi: 90 çekilişin tümünde kalan sayılar, üç ödül animasyonu, sıfırlama, yedek yönetici, üç ekran boyutu ve sesin kaldırılması başarılı. Yerel 100 oyuncu testi: 9000/9000 sayı bildirimi.
+- Güncellemek için paketin içindeki dosyaları mevcut GitHub repository ana klasörüne yükleyin; public klasörünü koruyun.
