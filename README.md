@@ -44,3 +44,8 @@ The current MVP stores rooms and game state in process memory. A server restart 
 - Son numara çekildikten sonra da kartı tamamlayan oyuncular geçerli çinko/tombala talebi gönderebilir.
 - GitHub güncellemesi: server.js, public/index.html ve yeni public/trivia.js dosyalarını ilgili konumlarına yükleyin. Yeni dosya zorunludur. Render otomatik dağıtıma ayarlıysa commit sonrasında yeniden dağıtır.
 - Yerel test: 100 oyuncu, 90 farklı numara, 9000/9000 numara olayı; gerçek tarayıcıda yönetici ve oyuncu ekranları, üç ekran boyutu, tüm ödül anonslarının çağrılması ve son sayıdaki talepler. Ses motoru testte taklit edilmiştir; gerçek iOS/Android ses çıkışı cihazda denenmelidir.
+
+## AralıkTombala v0.4
+- Ses düğmesi yalnızca aktif yönetici panelinde görünür. Yedek yönetici yetkiyi devralınca kendi cihazında sesi açabilir; yetki kaybedildiğinde veya bağlantı kesildiğinde ses kapanır.
+- Çekilen sayı kutuları yüksek kontrastlı renkle doldurulur: yönetici ve çekilen sayılar listesinde yeşil, en son sayı altın; oyuncu kartında çekilenler altın, elle işaretlenenler yeşil.
+- v0.3'e göre yalnızca public/index.html ve README.md değişmiştir. Tam paket önceki yöntemle tek seferde de yüklenebilir.
