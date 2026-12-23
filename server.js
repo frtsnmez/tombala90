@@ -7,7 +7,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 app.use(express.static('public'));
-app.get('/health', (_req, res) => res.json({ ok: true, service: 'kasimtombala' }));
+app.get('/health', (_req, res) => res.json({ ok: true, service: 'araliktombala' }));
 
 const rooms = new Map();
 const MAX_PLAYERS = 100;
@@ -57,7 +57,7 @@ function publicRoom(room) {
     code: room.code, status: room.status, mode: room.mode,
     host: { name: room.host.name, online: hostOnline(room) }, backupId: room.backupId,
     players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, isBackup: p.id === room.backupId, online: !!io.sockets.sockets.get(p.id)?.connected })),
-    pending: [...room.pending.values()].map(p => ({ id: p.id, name: p.name })),
+    pending: [...room.pending.values()].map(p => ({ id: p.id, requestId: p.requestId, name: p.name })),
     drawn: room.drawn, last: room.drawn.at(-1) ?? null, winners: room.winners
   };
 }
@@ -122,9 +122,9 @@ io.on('connection', socket => {
     if (!room) return cb({ ok: false, error: 'Oda bulunamadı.' });
     if (room.status !== 'lobby') return cb({ ok: false, error: 'Oyun başlamış; yeni oyuncu alınmıyor.' });
     if (room.players.size + room.pending.size >= MAX_PLAYERS) return cb({ ok: false, error: 'Oda 100 oyuncu kapasitesine ulaştı.' });
-    const player = { id: socket.id, name: String(name || 'Oyuncu').slice(0, 24), card: null, token: sessionToken() };
+    const player = { id: socket.id, name: String(name || 'Oyuncu').slice(0, 24), card: null, token: sessionToken(), requestId: crypto.randomUUID() };
     room.pending.set(socket.id, player); socket.join(room.code);
-    cb({ ok: true, pending: true, code: room.code, token: player.token, message: 'Yönetici onayı bekleniyor.' });
+    cb({ ok: true, pending: true, code: room.code, token: player.token, message: 'Yönetici onayı bekleniyor.', room: publicRoom(room) });
     io.to(room.hostId).emit('room:request', { id: socket.id, name: player.name });
     emitRoom(room);
   });
@@ -132,8 +132,12 @@ io.on('connection', socket => {
   socket.on('room:approve', ({ playerId, approve }, cb = () => {}) => {
     const room = controllingRoom(socket.id);
     if (!room) return cb({ ok: false, error: 'Yalnızca yönetici onay verebilir.' });
-    const p = room.pending.get(playerId);
-    if (!p) return cb({ ok: false, error: 'Katılım isteği bulunamadı.' });
+    const p = room.pending.get(playerId) || [...room.pending.values()].find(p => p.requestId === playerId);
+    if (!p) {
+      if (approve && [...room.players.values()].some(p => p.requestId === playerId || p.id === playerId)) return cb({ ok: true, alreadyApproved: true });
+      return cb({ ok: false, error: 'Katılım isteği artık beklemiyor.' });
+    }
+    playerId = p.id;
     room.pending.delete(playerId);
     if (approve) {
       p.card = makeCard(); room.players.set(playerId, p);
@@ -157,6 +161,8 @@ io.on('connection', socket => {
     const room = controllingRoom(socket.id);
     if (!room) return cb({ ok: false, error: 'Yalnızca yönetici başlatabilir.' });
     if (room.players.size < 1) return cb({ ok: false, error: 'Oyuncu bulunamadı.' });
+    if (room.status !== 'lobby') return cb({ ok: false, error: 'Oyun zaten başlatıldı veya tamamlandı.' });
+    stopAuto(room);
     room.status = 'playing'; room.mode = mode === 'auto' ? 'auto' : 'manual';
     io.to(room.code).emit('game:started', { mode: room.mode });
     if (room.mode === 'auto') room.timer = setInterval(() => drawNumber(room), AUTO_INTERVAL_MS);
@@ -171,7 +177,8 @@ io.on('connection', socket => {
 
   socket.on('game:claim', ({ kind }, cb = () => {}) => {
     const room = [...rooms.values()].find(r => r.players.has(socket.id));
-    if (!room || room.status !== 'playing') return cb({ ok: false, error: 'Aktif oyun bulunamadı.' });
+    if (!room || !['playing','finished'].includes(room.status)) return cb({ ok: false, error: 'Aktif oyun bulunamadı.' });
+    if (!['first','second','tombala'].includes(kind)) return cb({ ok: false, error: 'Geçersiz kazanma türü.' });
     const p = room.players.get(socket.id);
     if (!p?.card) return cb({ ok: false, error: 'Yönetici kazanma talebinde bulunamaz.' });
     const rows = winnerRows(p.card, room.drawn);
@@ -245,4 +252,4 @@ io.on('connection', socket => {
 });
 
 const port = process.env.PORT || 3000;
-server.listen(port, () => console.log(`KasımTombala running on ${port}`));
+server.listen(port, () => console.log(`AralıkTombala running on ${port}`));
